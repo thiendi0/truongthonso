@@ -366,11 +366,11 @@ function renderHome(){
   <div class="g4">
     <div class="stat c-g" onclick="TAB='ho';setTab()"><div class="ic">${ic('users')}</div><div><div class="l">Hộ dân</div><div class="v">${k.ho}</div><div class="s">${k.nk} nhân khẩu</div></div></div>
     <div class="stat c-y" onclick="TAB='quy';setTab()"><div class="ic">${ic('coins')}</div><div><div class="l">Tồn quỹ</div><div class="v money">${money(q.ton)}</div><div class="s">Thu: ${money(q.thu)} · Chi: ${money(q.chi)}</div></div></div>
-    <div class="stat c-b" onclick="TAB='hop';setTab()"><div class="ic">${ic('cal')}</div><div style="min-width:0"><div class="l">Cuộc họp tới</div><div class="v" style="font-size:${hopToi?'17px':'25px'}">${hopToi?esc(fmtDate(hopToi.ngay))+' '+esc(hopToi.gio):'—'}</div><div class="s" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${hopToi?esc(hopToi.noiDung):''}</div></div></div>
-    <div class="stat c-p" onclick="TAB='vb';setTab()"><div class="ic">${ic('file')}</div><div><div class="l">Văn bản chưa xử lý</div><div class="v">${vbCho.length}</div><div class="s">${qh} quá hạn</div></div></div>
+    
   </div>
   <div class="g2">
     <div class="card"><div class="hd">${ic('users')}Cơ cấu dân cư</div>
+      <div style="margin-bottom:8px">${donut([{n:'Trẻ em 0–15',v:k.tre,c:'#22a06b'},{n:'Người cao tuổi',v:k.caoTuoi,c:'#f5c518'},{n:'Khác',v:Math.max(0,k.nk-k.tre-k.caoTuoi),c:'#dfe6f0'}],k.nk,'nhân khẩu')}</div>
       <div class="g2 g2e" style="align-items:center">
         <div>
           <div class="kv">${ic('users')}Hộ nghèo: <b>${k.ngheo}</b></div>
@@ -378,9 +378,8 @@ function renderHome(){
           <div class="kv">${ic('user')}Người cao tuổi (≥60): <b>${k.caoTuoi}</b></div>
           <div class="kv" style="color:#c2416e">${ic('child')}<span style="color:var(--t)">Trẻ em 0–15:</span> <b style="color:var(--t)">${k.tre}</b></div>
           <div class="kv">${ic('home')}Hộ tạm trú: <b>${k.tamTru}</b></div>
-          <div class="kv" style="cursor:pointer" onclick="TAB='ho';S.loc='nosdt';setTab()">${ic('phone')}Hộ chưa có SĐT: <b style="color:${k.noSdt?'var(--r)':'inherit'}">${k.noSdt}</b></div>
         </div>
-        ${donut([{n:'Trẻ em 0–15',v:k.tre,c:'#22a06b'},{n:'Người cao tuổi',v:k.caoTuoi,c:'#f5c518'},{n:'Khác',v:Math.max(0,k.nk-k.tre-k.caoTuoi),c:'#dfe6f0'}],k.nk,'nhân khẩu')}
+        
       </div>
     </div>
     <div class="card"><div class="hd">${ic('cake')}Mừng thọ năm ${mt.y}</div>
