@@ -303,7 +303,7 @@ function hocHienTai(n){
     if(i>=KHOI_SEQ.length) return {khoi:'',bac:'',lop:'',xong:true};
     const kh=KHOI_SEQ[i], bac=kh==='NT'||kh.startsWith('MG')?'Mầm non':+kh<=5?'Tiểu học':+kh<=9?'THCS':'THPT';
     const ten=kh==='NT'?'Nhà trẻ':kh.startsWith('MG')?'Mẫu giáo '+kh.slice(2)+' tuổi':'Lớp '+kh;
-    return {khoi:kh,bac,lop:delta?ten:(n.lopHoc?ten+' ('+n.lopHoc+')':ten),tinhTien:delta>0};
+    return {khoi:kh,bac,lop:delta?ten:(n.lopHoc&&n.lopHoc.replace(/\*/g,'')!==kh?ten+' ('+n.lopHoc.replace(/\*/g,'')+')':ten),tinhTien:delta>0};
   }
   return {khoi:'',bac:n.dangHoc||'',lop:n.dangHoc||''};
 }
@@ -500,7 +500,7 @@ function xemHo(id){
   <div class="muted">Tổ ${esc(h.to)} · ${esc(h.diaChi)} · ☎ ${esc(h.dienThoai)}<br>${esc(h.phanLoai)} ${h.tamTru==='Có'?'· Tạm trú':''} ${h.ghiChu?'· '+esc(h.ghiChu):''}${VAT.some(([k])=>+h[k])?'<br>'+VAT.filter(([k])=>+h[k]).map(([k,t,e])=>e+' '+t+': '+h[k]).join(' · '):''}</div>
   <h3 style="margin-top:14px">Nhân khẩu (${nk.length})</h3>
   ${nk.map(n=>`<div class="item"><div class="f"><b>${esc(n.hoTen)}</b> <span class="sub">${esc(n.quanHe?n.quanHe.charAt(0).toLocaleUpperCase('vi')+n.quanHe.slice(1).toLocaleLowerCase('vi'):'')}</span>
-   <div class="sub">${esc(n.gioiTinh)} · ${esc(n.namSinh)}${tuoi(n)!==null?' ('+tuoi(n)+' tuổi)':''} ${n.ngheNghiep?' · '+esc(n.ngheNghiep):''}${n.dienThoai?' · ☎ '+esc(n.dienThoai):''} ${n.trangThai&&n.trangThai!=='Thường trú'?'· <b>'+esc(n.trangThai)+'</b>':''}</div><div class="sub">${[n.trinhDo&&'VH: '+n.trinhDo,n.chuyenMon&&'CM: '+n.chuyenMon,(()=>{const h=hocHienTai(n);return h.lop?'Đang học: '+h.lop+(h.tinhTien?' (tự lên lớp)':''):''})(),n.danToc&&'DT: '+n.danToc].filter(Boolean).map(esc).join(' · ')}</div></div>
+   <div class="sub">${esc(n.gioiTinh)} · ${esc(n.namSinh)}${tuoi(n)!==null?' ('+tuoi(n)+' tuổi)':''} ${n.ngheNghiep?' · '+esc(n.ngheNghiep):''}${n.dienThoai?' · ☎ '+esc(n.dienThoai):''} ${n.trangThai&&n.trangThai!=='Thường trú'?'· <b>'+esc(n.trangThai)+'</b>':''}</div><div class="sub">${[n.trinhDo&&'VH: '+n.trinhDo,n.chuyenMon&&'CM: '+n.chuyenMon,(()=>{const h=hocHienTai(n);return h.lop?'Đang học: '+h.lop+(h.tinhTien?' (tự lên lớp)':''):''})(),n.danToc&&'DT: '+n.danToc].filter(Boolean).map(esc).join(' · ')}</div>${n.truongHoc?`<div class="sub" style="color:#2f63b8">🏫 ${esc(n.truongHoc)}${(()=>{const h=hocHienTai(n);return h.lop?' · '+esc(h.lop):''})()}${n.diaChiTruong?' · '+esc(n.diaChiTruong):''}</div>`:''}<div style="display:none">${[].filter(Boolean).map(esc).join(' · ')}</div></div>
    <button class="btn o s" onclick="formNK('${h.id}','${n.id}')">Sửa</button></div>`).join('')}
   <button class="btn o s" onclick="formNK('${h.id}')">+ Thêm nhân khẩu</button>
   ${daDong.length?`<h3 style="margin-top:14px">Đóng góp</h3>${daDong.map(x=>`<div>${x.ok?'✅':'⭕'} ${esc(x.k.ten)}</div>`).join('')}`:''}
@@ -551,14 +551,15 @@ function formNK(hoId,id){
   <div class="grid"><div><label>Trình độ văn hóa (đã TN)</label>${sel('n_trinhDo',TRINHDO,n.trinhDo)}</div><div><label>Trình độ chuyên môn</label>${sel('n_chuyenMon',CHUYENMON,n.chuyenMon)}</div></div>
   <div class="grid"><div><label>Dân tộc</label><input id="n_danToc" list="dtList" value="${esc(n.danToc)}"><datalist id="dtList">${['Kinh','Mường','Dao','Tày','Thái','Nùng','H\'Mông'].map(x=>`<option value="${x}">`).join('')}</datalist></div>
    <div><label>Khối/lớp năm học ${namHocHienTai()}–${namHocHienTai()+1}</label>${sel('n_khoiHoc',['','NT','MG3','MG4','MG5','1','2','3','4','5','6','7','8','9','10','11','12'],hocHienTai(n).khoi)}</div></div>
-  <div class="grid"><div><label>Tên lớp (VD 6A1)</label><input id="n_lopHoc" value="${esc(hocHienTai(n).tinhTien?'':n.lopHoc)}"></div><div></div></div>
+  <div class="grid"><div><label>Tên lớp (VD 6A1)</label><input id="n_lopHoc" value="${esc(hocHienTai(n).tinhTien?'':n.lopHoc)}"></div><div><label>Trường đang học</label><input id="n_truongHoc" value="${esc(n.truongHoc)}"></div></div>
+  <label>Địa chỉ trường</label><input id="n_diaChiTruong" value="${esc(n.diaChiTruong)}">
   <div class="grid"><div><label>Học cao hơn THPT (nếu có)</label>${sel('n_dangHoc',['','Sơ cấp','Trung cấp','Cao đẳng','Đại học','Thạc sĩ','Tiến sĩ'],['Sơ cấp','Trung cấp','Cao đẳng','Đại học','Thạc sĩ','Tiến sĩ'].includes(n.dangHoc)?n.dangHoc:'')}</div><div><label>Ngày mất (nếu đã mất)</label><input type="date" id="n_ngayMat" value="${esc(n.ngayMat)}"></div></div>
   <div class="row" style="margin-top:14px"><button class="btn" onclick="luuNK('${hoId}','${id||''}')">Lưu</button>
   ${id?`<button class="btn r" onclick="xoaNK('${hoId}','${id}')">Xóa</button>`:''}<button class="btn o" onclick="xemHo('${hoId}')">Quay lại</button></div>`);
 }
 async function luuNK(hoId,id){
   const h=D.HoDan.find(x=>x.id===hoId);const o={id,maHo:h.maHo};
-  ['hoTen','gioiTinh','namSinh','quanHe','dienThoai','ngheNghiep','trangThai','trinhDo','chuyenMon','dangHoc','ngayMat','danToc','khoiHoc','lopHoc'].forEach(k=>o[k]=$('#n_'+k).value.trim());o.namHoc=o.khoiHoc?String(namHocHienTai()):'';if(o.khoiHoc)o.dangHoc='';o.hoTen=tc(o.hoTen);o.ngheNghiep=o.ngheNghiep?o.ngheNghiep.charAt(0).toLocaleUpperCase('vi')+o.ngheNghiep.slice(1):'';if(o.trangThai!=='Đã mất')o.ngayMat='';
+  ['hoTen','gioiTinh','namSinh','quanHe','dienThoai','ngheNghiep','trangThai','trinhDo','chuyenMon','dangHoc','ngayMat','danToc','khoiHoc','lopHoc','truongHoc','diaChiTruong'].forEach(k=>o[k]=$('#n_'+k).value.trim());o.namHoc=o.khoiHoc?String(namHocHienTai()):'';if(o.khoiHoc)o.dangHoc='';o.hoTen=tc(o.hoTen);o.ngheNghiep=o.ngheNghiep?o.ngheNghiep.charAt(0).toLocaleUpperCase('vi')+o.ngheNghiep.slice(1):'';if(o.trangThai!=='Đã mất')o.ngayMat='';
   if(!o.hoTen)return toast('Cần họ tên');await save('NhanKhau',o);xemHo(hoId);toast('Đã lưu');
 }
 async function xoaNK(hoId,id){if(!confirm('Xóa nhân khẩu này?'))return;await call('removeRow',PIN,'NhanKhau',id);D.NhanKhau=D.NhanKhau.filter(x=>x.id!==id);xemHo(hoId)}

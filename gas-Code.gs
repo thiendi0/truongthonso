@@ -6,7 +6,7 @@
 
 const SCHEMA = {
   HoDan:    ['id','maHo','chuHo','to','diaChi','dienThoai','phanLoai','tamTru','ghiChu','trau','bo','lon','de','ga','vit','giaSucKhac'],
-  NhanKhau: ['id','maHo','hoTen','gioiTinh','namSinh','quanHe','ngheNghiep','trangThai','dienThoai','trinhDo','chuyenMon','dangHoc','ngayMat','khoiHoc','lopHoc','namHoc','danToc'],
+  NhanKhau: ['id','maHo','hoTen','gioiTinh','namSinh','quanHe','ngheNghiep','trangThai','dienThoai','trinhDo','chuyenMon','dangHoc','ngayMat','khoiHoc','lopHoc','namHoc','danToc','truongHoc','diaChiTruong'],
   KhoanThu: ['id','ten','mucThu','nam','mienHoNgheo'],
   ThuQuy:   ['id','khoanId','maHo','soTien','ngay','nguoiThu'],
   ThuChi:   ['id','loai','ngay','noiDung','soTien'],

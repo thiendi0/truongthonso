@@ -1,4 +1,4 @@
-const C='tts-v8', FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png',
+const C='tts-v9', FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png',
  'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js',
  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
