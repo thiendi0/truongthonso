@@ -366,6 +366,8 @@ function renderHome(){
   <div class="g4">
     <div class="stat c-g" onclick="TAB='ho';setTab()"><div class="ic">${ic('users')}</div><div><div class="l">Hộ dân</div><div class="v">${k.ho}</div><div class="s">${k.nk} nhân khẩu</div></div></div>
     <div class="stat c-y" onclick="TAB='quy';setTab()"><div class="ic">${ic('coins')}</div><div><div class="l">Tồn quỹ</div><div class="v money">${money(q.ton)}</div><div class="s">Thu: ${money(q.thu)} · Chi: ${money(q.chi)}</div></div></div>
+    <div class="stat c-b"><div class="ic">${ic('flag')}</div><div><div class="l">Dân tộc thiểu số</div><div class="v">${dt.filter(x=>x.k!=='Kinh'&&x.k!=='Chưa rõ').reduce((s,x)=>s+x.tong,0)}</div><div class="s">Nữ DTTS: ${dt.filter(x=>x.k!=='Kinh'&&x.k!=='Chưa rõ').reduce((s,x)=>s+x.nu,0)} · ${dt.filter(x=>x.k!=='Chưa rõ').length} dân tộc</div></div></div>
+    <div class="stat c-p" onclick="TAB='ho';S.loc='ngheo';setTab()"><div class="ic">${ic('home')}</div><div><div class="l">Hộ nghèo</div><div class="v">${k.ngheo}</div><div class="s">Cận nghèo: ${k.canNgheo} hộ</div></div></div>
     
   </div>
   <div class="g2">
