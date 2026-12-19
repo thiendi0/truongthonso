@@ -6,7 +6,7 @@
 
 const SCHEMA = {
   HoDan:    ['id','maHo','chuHo','to','diaChi','dienThoai','phanLoai','tamTru','ghiChu','trau','bo','lon','de','ga','vit','giaSucKhac'],
-  NhanKhau: ['id','maHo','hoTen','gioiTinh','namSinh','quanHe','ngheNghiep','trangThai','dienThoai','trinhDo','chuyenMon','dangHoc','ngayMat'],
+  NhanKhau: ['id','maHo','hoTen','gioiTinh','namSinh','quanHe','ngheNghiep','trangThai','dienThoai','trinhDo','chuyenMon','dangHoc','ngayMat','khoiHoc','lopHoc','namHoc','danToc'],
   KhoanThu: ['id','ten','mucThu','nam','mienHoNgheo'],
   ThuQuy:   ['id','khoanId','maHo','soTien','ngay','nguoiThu'],
   ThuChi:   ['id','loai','ngay','noiDung','soTien'],
@@ -71,7 +71,9 @@ function publicData() {
   return { tenThon: p.getProperty('TEN_THON'), thongBao: readSheet_('ThongBao').reverse() };
 }
 
-function login(pin) {
+function login(pin, user) {
+  const u = PropertiesService.getScriptProperties().getProperty('USER') || 'admin';
+  if (String(user || '').trim().toLowerCase() !== u.toLowerCase()) throw new Error('Sai tên đăng nhập hoặc mật khẩu');
   checkPin_(pin);
   return loadAll(pin);
 }
@@ -159,7 +161,7 @@ function toggleThu(pin, khoanId, maHo, soTien, ngay, nguoiThu) {
 
 function setConfig(pin, key, value) {
   checkPin_(pin);
-  if (['TEN_THON', 'KHOA_SO', 'PIN'].indexOf(key) < 0) throw new Error('Không hợp lệ');
+  if (['TEN_THON', 'KHOA_SO', 'PIN', 'USER'].indexOf(key) < 0) throw new Error('Không hợp lệ');
   PropertiesService.getScriptProperties().setProperty(key, String(value));
   return true;
 }

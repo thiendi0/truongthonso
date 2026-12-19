@@ -96,6 +96,8 @@ h3{margin:4px 0 10px;font-size:16px}
 .split{height:12px;border-radius:7px;overflow:hidden;display:flex;margin:10px 0 4px}.split i{display:block;height:100%}
 .vat{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .vat>div{background:#f6faf8;border:1px solid var(--b);border-radius:12px;padding:10px;text-align:center}.vat .e{font-size:26px;display:block}.vat b{font-size:20px;display:block}.vat small{color:var(--m);font-size:12px}
+.mt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mt>div{background:#fff7ec;border:1px solid #f6dfbd;border-radius:12px;padding:10px 4px;text-align:center}.mt>div.off{background:#f6f8f7;border-color:var(--b);opacity:.6}.mt b{display:block;font-size:22px;color:#c46b00}.mt small{font-size:12.5px;color:#5b4a35}
+.tb{width:100%;border-collapse:collapse;font-size:15px}.tb th{text-align:left;font-size:13px;color:var(--m);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--b)}.tb td{padding:8px 4px;border-bottom:1px solid var(--b)}.tb tr.sum td{font-weight:700;border:0}
 .feed .it{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--b);font-size:14.5px}
 .feed .it:last-child{border:0}.feed .it span.d{margin-left:auto;color:var(--m);font-size:13px;white-space:nowrap}
 .feed .it svg{color:var(--g3);width:19px;height:19px}.feed .b{width:9px;height:9px;border-radius:50%;background:#2f80ed;flex:none}.feed .b.new{background:#e53935}
@@ -145,6 +147,7 @@ label{font-size:13.5px;color:var(--m);display:block;margin:8px 0 3px}
    <svg class="scene" viewBox="0 0 600 120" preserveAspectRatio="xMaxYMax slice"><path d="M0 120 L70 60 L130 95 L210 35 L290 90 L360 50 L440 85 L520 30 L600 70 V120Z" fill="#2e8c69"/><path d="M0 120 L90 85 L170 105 L260 70 L340 100 L430 75 L520 95 L600 80 V120Z" fill="#3fa37b"/><g fill="#7fc79d" opacity=".8"><path d="M300 120q40-28 90-22t100 4 110-12v30z"/></g><g fill="#fff" opacity=".9"><circle cx="560" cy="28" r="9"/><circle cx="574" cy="22" r="7"/><circle cx="548" cy="22" r="6"/></g></svg>
    <svg class="logo" viewBox="0 0 48 48"><use href="#logo"/></svg>
    <div class="tt"><b id="title">Trưởng thôn số</b><small>Quản lý hộ dân · Quỹ · Họp · Văn bản</small></div>
+   <button class="ib noprint" id="btnGear" style="display:none" onclick="TAB='cai';setTab()" title="Cài đặt"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg></button>
    <button class="ib noprint" id="btnBell" style="display:none" onclick="TAB='vb';setTab()" title="Thông báo, văn bản"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot" id="bellDot" style="display:none"></span></button>
    <button class="ib noprint" id="btnReload" style="display:none" onclick="reload()" title="Tải lại"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
   </header>
@@ -186,7 +189,7 @@ const tc = s => String(s||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('vi')
 function chuanHoa(){ if(!D)return; D.NhanKhau.forEach(n=>n.hoTen=tc(n.hoTen)); D.HoDan.forEach(h=>h.chuHo=tc(h.chuHo));
   try{ if(localStorage.getItem('tts_big')==='1') document.body.classList.add('big'); }catch(e){} }
 function chuTo(){ const on=document.body.classList.toggle('big'); try{localStorage.setItem('tts_big',on?'1':'0')}catch(e){} toast(on?'Đã bật chữ to':'Đã tắt chữ to'); }
-const ICONS = {"home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V21h14V9.5\"/><path d=\"M10 21v-6h4v6\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5\"/><circle cx=\"17\" cy=\"9\" r=\"2.6\"/><path d=\"M17.5 14.2c2.2.4 3.6 2 4 4.8\"/>", "user": "<circle cx=\"12\" cy=\"7.5\" r=\"4\"/><path d=\"M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5\"/>", "coins": "<ellipse cx=\"12\" cy=\"6\" rx=\"7\" ry=\"3\"/><path d=\"M5 6v5c0 1.7 3.1 3 7 3s7-1.3 7-3V6\"/><path d=\"M5 11v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5\"/>", "cal": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9.5h18M8 2.5v4M16 2.5v4\"/><path d=\"M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2\"/>", "meet": "<circle cx=\"7\" cy=\"7\" r=\"2.6\"/><circle cx=\"17\" cy=\"7\" r=\"2.6\"/><circle cx=\"12\" cy=\"11\" r=\"2.6\"/><path d=\"M2.5 17c.6-2.6 2.3-4 4.5-4M21.5 17c-.6-2.6-2.3-4-4.5-4M6.5 21c.8-3.4 3-5 5.5-5s4.7 1.6 5.5 5\"/>", "file": "<path d=\"M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2.5V8h5.5M8.5 13h7M8.5 17h7\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1\"/>", "bell": "<path d=\"M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.9 1.9 0 0 0 3.4 0\"/>", "edit": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/>", "lock": "<rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7\"/><path d=\"M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7\"/>", "logout": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><path d=\"m16 17 5-5-5-5M21 12H9\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "mega": "<path d=\"m3 11 15-6v14L3 13z\"/><path d=\"M11.6 16.8a3 3 0 1 1-5.8-1.6\"/>", "grad": "<path d=\"M22 10 12 5 2 10l10 5 10-5z\"/><path d=\"M6 12v5c3 2 9 2 12 0v-5\"/>", "book": "<path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z\"/><path d=\"M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5\"/>", "refresh": "<path d=\"M21 12a9 9 0 1 1-3-6.7L21 8\"/><path d=\"M21 3v5h-5\"/>", "child": "<circle cx=\"12\" cy=\"5\" r=\"2.5\"/><path d=\"M8 21v-6l-2-4 6-3 6 3-2 4v6\"/>", "phone": "<path d=\"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z\"/>", "gender": "<circle cx=\"9\" cy=\"14\" r=\"5\"/><path d=\"M13 10l7-7M15 3h5v5\"/>", "grid": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>", "baby": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M10.5 8h.01M13.5 8h.01M10.8 10q1.2.9 2.4 0\"/><path d=\"M6 21c0-3.6 2.7-6 6-6s6 2.4 6 6\"/>", "flower": "<circle cx=\"12\" cy=\"9\" r=\"2\"/><path d=\"M12 7a3 3 0 1 1 3-3M14 9a3 3 0 1 1 3 3M12 11a3 3 0 1 1-3 3M10 9a3 3 0 1 1-3-3\"/><path d=\"M12 13v9\"/>", "work": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18\"/>", "paw": "<circle cx=\"7\" cy=\"9\" r=\"1.8\"/><circle cx=\"11\" cy=\"5.5\" r=\"1.8\"/><circle cx=\"15.5\" cy=\"6.5\" r=\"1.8\"/><circle cx=\"18\" cy=\"10.5\" r=\"1.8\"/><path d=\"M8.5 18.5c0-3 2-5.5 4-5.5s4.5 2.5 4.5 5c0 2-2 2.5-4 2-1.5-.4-2-.4-3 0-1.2.4-1.5-.5-1.5-1.5z\"/>", "text": "<path d=\"M4 7V5h11v2M9.5 5v14M7 19h5M14 13v-2h7v2M17.5 11v8M16 19h3\"/>"};
+const ICONS = {"home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V21h14V9.5\"/><path d=\"M10 21v-6h4v6\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5\"/><circle cx=\"17\" cy=\"9\" r=\"2.6\"/><path d=\"M17.5 14.2c2.2.4 3.6 2 4 4.8\"/>", "user": "<circle cx=\"12\" cy=\"7.5\" r=\"4\"/><path d=\"M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5\"/>", "coins": "<ellipse cx=\"12\" cy=\"6\" rx=\"7\" ry=\"3\"/><path d=\"M5 6v5c0 1.7 3.1 3 7 3s7-1.3 7-3V6\"/><path d=\"M5 11v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5\"/>", "cal": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9.5h18M8 2.5v4M16 2.5v4\"/><path d=\"M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2\"/>", "meet": "<circle cx=\"7\" cy=\"7\" r=\"2.6\"/><circle cx=\"17\" cy=\"7\" r=\"2.6\"/><circle cx=\"12\" cy=\"11\" r=\"2.6\"/><path d=\"M2.5 17c.6-2.6 2.3-4 4.5-4M21.5 17c-.6-2.6-2.3-4-4.5-4M6.5 21c.8-3.4 3-5 5.5-5s4.7 1.6 5.5 5\"/>", "file": "<path d=\"M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2.5V8h5.5M8.5 13h7M8.5 17h7\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1\"/>", "bell": "<path d=\"M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.9 1.9 0 0 0 3.4 0\"/>", "edit": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/>", "lock": "<rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7\"/><path d=\"M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7\"/>", "logout": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><path d=\"m16 17 5-5-5-5M21 12H9\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "mega": "<path d=\"m3 11 15-6v14L3 13z\"/><path d=\"M11.6 16.8a3 3 0 1 1-5.8-1.6\"/>", "grad": "<path d=\"M22 10 12 5 2 10l10 5 10-5z\"/><path d=\"M6 12v5c3 2 9 2 12 0v-5\"/>", "book": "<path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z\"/><path d=\"M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5\"/>", "refresh": "<path d=\"M21 12a9 9 0 1 1-3-6.7L21 8\"/><path d=\"M21 3v5h-5\"/>", "child": "<circle cx=\"12\" cy=\"5\" r=\"2.5\"/><path d=\"M8 21v-6l-2-4 6-3 6 3-2 4v6\"/>", "phone": "<path d=\"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z\"/>", "gender": "<circle cx=\"9\" cy=\"14\" r=\"5\"/><path d=\"M13 10l7-7M15 3h5v5\"/>", "grid": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>", "baby": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M10.5 8h.01M13.5 8h.01M10.8 10q1.2.9 2.4 0\"/><path d=\"M6 21c0-3.6 2.7-6 6-6s6 2.4 6 6\"/>", "flower": "<circle cx=\"12\" cy=\"9\" r=\"2\"/><path d=\"M12 7a3 3 0 1 1 3-3M14 9a3 3 0 1 1 3 3M12 11a3 3 0 1 1-3 3M10 9a3 3 0 1 1-3-3\"/><path d=\"M12 13v9\"/>", "work": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18\"/>", "paw": "<circle cx=\"7\" cy=\"9\" r=\"1.8\"/><circle cx=\"11\" cy=\"5.5\" r=\"1.8\"/><circle cx=\"15.5\" cy=\"6.5\" r=\"1.8\"/><circle cx=\"18\" cy=\"10.5\" r=\"1.8\"/><path d=\"M8.5 18.5c0-3 2-5.5 4-5.5s4.5 2.5 4.5 5c0 2-2 2.5-4 2-1.5-.4-2-.4-3 0-1.2.4-1.5-.5-1.5-1.5z\"/>", "text": "<path d=\"M4 7V5h11v2M9.5 5v14M7 19h5M14 13v-2h7v2M17.5 11v8M16 19h3\"/>", "cake": "<path d=\"M4 21V12a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9\"/><path d=\"M4 16c2 1.3 4 1.3 6 0s4-1.3 6 0 3 .6 4 0M2 21h20\"/><path d=\"M12 10V7M8 10V8M16 10V8\"/><path d=\"M12 4.5a1 1 0 0 0 1-1c0-.8-1-2-1-2s-1 1.2-1 2a1 1 0 0 0 1 1z\"/>", "flag": "<path d=\"M4 22V4\"/><path d=\"M4 4h13l-2 4 2 4H4\"/>"};
 const ic = (n,c='') => `<svg class="i ${c}" viewBox="0 0 24 24">${ICONS[n]||''}</svg>`;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2400)}
@@ -217,19 +220,22 @@ async function reload(){D=await call('loadAll',PIN);chuanHoa();render();toast('�
 function start(){
   if(VIEW==='dan') return publicView();
   if(VIEW==='vote') return voteView();
-  const sp=(()=>{try{return localStorage.getItem('tts_pin')||''}catch(e){return ''}})();
+  const g=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+  const daCoMayChu=IS_GAS||!!API;
   $('#app').innerHTML=`<div class="login card"><div class="welcome" style="justify-content:center;background:none;flex-direction:column;gap:8px">
    <div class="av"><svg viewBox="0 0 100 100" width="100%" height="100%"><use href="#scenery"/></svg></div>
    <div class="nm">Trưởng thôn số</div><div class="muted">Cả thôn gọn trong một chiếc điện thoại</div></div>
-   ${IS_GAS?'':`<label style="text-align:left">Link máy chủ (…/exec) – chỉ nhập lần đầu</label><input id="api" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(API)}">`}
-   <label style="text-align:left">Mã PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="Mã PIN" value="${esc(sp)}" onkeydown="if(event.key==='Enter')doLogin()">
-   <p><button class="btn" style="width:100%;padding:12px" onclick="doLogin()">Vào sổ</button></p></div>`;
+   ${IS_GAS?'':`<div id="apiBox" style="display:${daCoMayChu?'none':'block'}"><label style="text-align:left">Link máy chủ (…/exec) – chỉ nhập lần đầu</label><input id="api" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(API)}"></div>`}
+   <label style="text-align:left">Tên đăng nhập</label><input id="user" autocomplete="username" value="${esc(g('tts_user')||'admin')}">
+   <label style="text-align:left">Mật khẩu</label><input id="pin" type="password" autocomplete="current-password" placeholder="Mật khẩu" value="${esc(g('tts_pin'))}" onkeydown="if(event.key==='Enter')doLogin()">
+   <p><button class="btn" style="width:100%;padding:13px;font-size:17px" onclick="doLogin()">Đăng nhập</button></p>
+   ${!IS_GAS&&daCoMayChu?`<button class="more" style="background:none;border:0;color:var(--m);font-size:13px" onclick="this.remove();$('#apiBox').style.display='block'">Đổi máy chủ</button>`:''}</div>`;
 }
 async function doLogin(){
   if(!IS_GAS){API=$('#api').value.trim();try{localStorage.setItem('tts_api',API)}catch(e){}}
-  const p=$('#pin').value.trim(); D=await call('login',p); PIN=p; chuanHoa();
-  try{localStorage.setItem('tts_pin',p)}catch(e){}
-  $('#nav').style.display='';$('#side').style.display='';$('#btnReload').style.display='';$('#btnBell').style.display='';render();
+  const u=$('#user').value.trim(), p=$('#pin').value.trim(); D=await call('login',p,u); PIN=p; chuanHoa();
+  try{localStorage.setItem('tts_pin',p);localStorage.setItem('tts_user',u)}catch(e){}
+  $('#nav').style.display='';$('#side').style.display='';$('#btnReload').style.display='';$('#btnBell').style.display='';$('#btnGear').style.display='';render();
 }
 function dangXuat(){try{localStorage.removeItem('tts_pin')}catch(e){}location.reload()}
 async function publicView(){
@@ -269,8 +275,8 @@ function thongKe(){
     noSdt:D.HoDan.filter(h=>!String(h.dienThoai).trim()).length,
     hocVan:dem(nk,'trinhDo',['Chưa đi học','Mầm non','Tiểu học','THCS','THPT']),
     chuyenMon:dem(tren18,'chuyenMon',['Sơ cấp','Trung cấp','Cao đẳng','Đại học','Thạc sĩ','Tiến sĩ']),
-    dangHoc18:dem(tren18.filter(n=>n.dangHoc),'dangHoc',['THPT','Sơ cấp','Trung cấp','Cao đẳng','Đại học','Thạc sĩ','Tiến sĩ']),
-    dangHocAll:nk.filter(n=>n.dangHoc).length, tren18:tren18.length};
+    dangHoc18:dem(tren18.map(n=>({dangHoc:hocHienTai(n).bac})).filter(n=>n.dangHoc),'dangHoc',['THPT','Sơ cấp','Trung cấp','Cao đẳng','Đại học','Thạc sĩ','Tiến sĩ']),
+    dangHocAll:nk.filter(n=>hocHienTai(n).bac).length, tren18:tren18.length};
 }
 function ngaySinh(n){const s=String(n.namSinh||'').trim();let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return {d:+m[1],m:+m[2],y:+m[3]};m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return {d:+m[3],m:+m[2],y:+m[1]};m=s.match(/(\d{4})$/);return m?{y:+m[1],m:0}:null}
 function ngayMat(n){const m=String(n.ngayMat||'').match(/^(\d{4})-(\d{2})/);return m?{y:+m[1],m:+m[2]}:null}
@@ -287,6 +293,39 @@ function ngheNghiepTK(){const o={};let chua=0;nkSong().filter(n=>tuoi(n)>=15).fo
   return {top:Object.fromEntries(Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,10)),chua,loai:Object.keys(o).length}}
 function chanNuoi(){return VAT.map(([k,t,e])=>({k,t,e,tong:D.HoDan.reduce((s,h)=>s+(+h[k]||0),0),ho:D.HoDan.filter(h=>+h[k]>0).length}))}
 function cotThang(arr,color){const mx=Math.max(1,...arr);return `<div style="display:flex;align-items:flex-end;gap:4px;height:96px;margin:8px 0 2px">${arr.map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end"><span style="font-size:11px;color:var(--m)">${v||''}</span><i style="display:block;width:100%;border-radius:5px 5px 0 0;background:${color};height:${v/mx*72}px;min-height:${v?4:2}px;opacity:${v?1:.25}"></i></div>`).join('')}</div><div style="display:flex;gap:4px;font-size:11px;color:var(--m)">${arr.map((_,i)=>`<span style="flex:1;text-align:center">T${i+1}</span>`).join('')}</div>`}
+/* --- Học tập: tự tịnh tiến lớp, năm học 1/8 → 31/5 --- */
+const KHOI_SEQ=['NT','MG3','MG4','MG5','1','2','3','4','5','6','7','8','9','10','11','12'];
+function namHocHienTai(){const d=new Date();return d.getMonth()+1>=8?d.getFullYear():d.getFullYear()-1}
+function hocHienTai(n){
+  const k=String(n.khoiHoc||'').trim();
+  if(k&&KHOI_SEQ.includes(k)){
+    const delta=Math.max(0,namHocHienTai()-(+n.namHoc||namHocHienTai()));const i=KHOI_SEQ.indexOf(k)+delta;
+    if(i>=KHOI_SEQ.length) return {khoi:'',bac:'',lop:'',xong:true};
+    const kh=KHOI_SEQ[i], bac=kh==='NT'||kh.startsWith('MG')?'Mầm non':+kh<=5?'Tiểu học':+kh<=9?'THCS':'THPT';
+    const ten=kh==='NT'?'Nhà trẻ':kh.startsWith('MG')?'Mẫu giáo '+kh.slice(2)+' tuổi':'Lớp '+kh;
+    return {khoi:kh,bac,lop:delta?ten:(n.lopHoc?ten+' ('+n.lopHoc+')':ten),tinhTien:delta>0};
+  }
+  return {khoi:'',bac:n.dangHoc||'',lop:n.dangHoc||''};
+}
+function hocSinhTK(){const o={'Nhà trẻ':0,'Mẫu giáo':0};for(let i=1;i<=12;i++)o['Lớp '+i]=0;o['Đại học, CĐ, TC']=0;
+  nkSong().forEach(n=>{const h=hocHienTai(n);if(!h.bac)return;if(h.khoi==='NT')o['Nhà trẻ']++;else if(h.khoi.startsWith('MG'))o['Mẫu giáo']++;else if(h.khoi)o['Lớp '+h.khoi]++;else if(['Sơ cấp','Trung cấp','Cao đẳng','Đại học','Thạc sĩ','Tiến sĩ'].includes(h.bac))o['Đại học, CĐ, TC']++});return o}
+/* --- Dân tộc --- */
+function danTocTK(){const o={},nu={};nkSong().forEach(n=>{const d=String(n.danToc||'').trim()||'Chưa rõ';o[d]=(o[d]||0)+1;if(n.gioiTinh==='Nữ')nu[d]=(nu[d]||0)+1});
+  const ks=Object.keys(o).sort((a,b)=>o[b]-o[a]);return ks.map(k=>({k,tong:o[k],nu:nu[k]||0}))}
+/* --- Mừng thọ (Luật Người cao tuổi: 70, 75, 80, 85, 90, 95, 100 và trên 100) --- */
+function mungTho(y){y=y||YEAR;const moc=[70,75,80,85,90,95,100].map(t=>({t,ten:t===100?'Tròn 100':t+' tuổi',ds:[]}));moc.push({t:101,ten:'Trên 100',ds:[]});
+  nkSong().forEach(n=>{const ns=ngaySinh(n);if(!ns||!ns.y)return;const t=y-ns.y;const m=t>100?moc[7]:moc.find(x=>x.t===t);if(m)m.ds.push({n,t})});
+  return {y,moc,tong:moc.reduce((s,m)=>s+m.ds.length,0)}}
+function dsMungTho(){const mt=mungTho();const hoTen=Object.fromEntries(D.HoDan.map(h=>[h.maHo,h.chuHo]));
+  openModal(`<h3>Danh sách mừng thọ năm ${mt.y}</h3>${mt.moc.filter(m=>m.ds.length).map(m=>`<div class="hd" style="margin:12px 0 4px;font-size:15.5px">${m.ten}: ${m.ds.length} cụ</div>${m.ds.map(x=>`<div class="item"><div class="f"><b>${esc(x.n.gioiTinh==='Nữ'?'Cụ bà ':'Cụ ông ')}${esc(x.n.hoTen)}</b><div class="sub">Sinh ${esc(x.n.namSinh)} · ${x.t} tuổi · hộ ${esc(hoTen[x.n.maHo]||x.n.maHo)}</div></div></div>`).join('')}`).join('')||'<p class="muted">Năm nay không có cụ nào tròn tuổi mừng thọ.</p>'}
+   <div class="row" style="margin-top:14px"><button class="btn" onclick="tbMungTho()">Tạo thông báo mừng thọ</button><button class="btn o" onclick="xuatMungTho()">Xuất Excel</button><button class="btn o" onclick="closeModal()">Đóng</button></div>`)}
+function xuatMungTho(){const mt=mungTho();const rows=[['STT','Họ tên','Giới tính','Ngày/năm sinh','Tuổi','Mốc mừng thọ','Mã hộ']];let i=0;
+  mt.moc.forEach(m=>m.ds.forEach(x=>rows.push([++i,x.n.hoTen,x.n.gioiTinh,x.n.namSinh,x.t,m.ten,x.n.maHo])));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['DANH SÁCH MỪNG THỌ NĂM '+mt.y+' – '+D.tenThon.toUpperCase()],[],...rows]),'MungTho');XLSX.writeFile(wb,'Mung_tho_'+mt.y+'.xlsx')}
+function tbMungTho(){const mt=mungTho();let i=0;
+  const nd=`Nhân dịp đầu xuân năm ${mt.y}, Ban công tác Mặt trận và ${D.tenThon} trân trọng chúc mừng thọ các cụ:\n`+mt.moc.filter(m=>m.ds.length).map(m=>`\n* Mừng thọ ${m.ten}:\n`+m.ds.map(x=>`${++i}. ${x.n.gioiTinh==='Nữ'?'Cụ bà':'Cụ ông'} ${x.n.hoTen} (sinh ${String(x.n.namSinh).slice(-4)})`).join('\n')).join('\n')+`\n\nKính chúc các cụ mạnh khỏe, sống vui, sống khỏe, sống có ích cho con cháu.\nThời gian, địa điểm tổ chức mừng thọ: ………`;
+  openModal(`<h3>Thông báo mừng thọ</h3><label>Tiêu đề</label><input id="tb_tieuDe" value="Danh sách mừng thọ năm ${mt.y}"><label>Nội dung (sửa được)</label><textarea id="tb_noiDung" rows="12">${esc(nd)}</textarea>
+   <div class="row" style="margin-top:12px"><button class="btn" onclick="luuTB()">Đăng thông báo</button><button class="btn o" onclick="navigator.clipboard.writeText($('#tb_noiDung').value);toast('Đã sao chép, dán vào Zalo')">Sao chép gửi Zalo</button><button class="btn o" onclick="closeModal()">Hủy</button></div>`)}
 function bars(o,total,color){
   const max=Math.max(1,...Object.values(o));
   return Object.entries(o).map(([k,v])=>`<div class="hbar"><span>${esc(k)}</span><div class="tr"><i style="width:${v/max*100}%;${color?'background:'+color:''}"></i></div><b>${v}</b></div>`).join('');
@@ -314,7 +353,7 @@ function renderHome(){
   const hopToi=D.CuocHop.filter(h=>h.ngay>=today()).sort((a,b)=>a.ngay.localeCompare(b.ngay))[0];
   const vbCho=D.VanBan.filter(v=>v.trangThai!=='Xong'), qh=vbCho.filter(v=>v.hanXuLy&&v.hanXuLy<today()).length;
   const thu=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'],d=new Date();
-  const bd=bienDong(S.namTK||YEAR),nn=ngheNghiepTK(),cn=chanNuoi();
+  const mt=mungTho(),dt=danTocTK(),hs=hocSinhTK(),bd=bienDong(S.namTK||YEAR),nn=ngheNghiepTK(),cn=chanNuoi();
   const hd=hoatDong(), tb=D.ThongBao.slice().sort((a,b)=>String(b.ngay).localeCompare(a.ngay)).slice(0,4);
   const pct=(a,b)=>b?Math.round(a/b*100):0;
   $('#app').innerHTML=`
@@ -344,14 +383,10 @@ function renderHome(){
         ${donut([{n:'Trẻ em 0–15',v:k.tre,c:'#22a06b'},{n:'Người cao tuổi',v:k.caoTuoi,c:'#f5c518'},{n:'Khác',v:Math.max(0,k.nk-k.tre-k.caoTuoi),c:'#dfe6f0'}],k.nk,'nhân khẩu')}
       </div>
     </div>
-    <div class="card"><div class="hd">${ic('grid')}Lối tắt</div>
-      <div class="sc">
-        <button onclick="cfg('TEN_THON','Tên thôn')">${ic('edit')}Đổi tên thôn</button>
-        <button onclick="cfg('PIN','Mã PIN mới')">${ic('lock')}Đổi mã PIN</button>
-        <button onclick="linkDan()">${ic('link')}Link thông báo</button>
-        <button onclick="chuTo()">${ic('text')}Chữ to</button>
-        <button class="red" onclick="dangXuat()">${ic('logout')}Đăng xuất</button>
-      </div>
+    <div class="card"><div class="hd">${ic('cake')}Mừng thọ năm ${mt.y}</div>
+      <div class="mt">${mt.moc.map(m=>`<div class="${m.ds.length?'':'off'}"><b>${m.ds.length}</b><small>${m.ten}</small></div>`).join('')}</div>
+      <div class="muted" style="margin:8px 0">Tổng <b>${mt.tong}</b> cụ được mừng thọ trong năm (tính theo năm sinh).</div>
+      <div class="row"><button class="btn s" onclick="dsMungTho()">Xem danh sách</button><button class="btn o s" onclick="tbMungTho()">Tạo thông báo mừng thọ</button></div>
     </div>
   </div>
   <div class="g2 g2e">
@@ -393,6 +428,17 @@ function renderHome(){
     </div>
   </div>
   <div class="g2 g2e">
+    <div class="card"><div class="hd">${ic('flag')}Dân tộc</div>
+      <table class="tb"><tr><th>Dân tộc</th><th>Tổng</th><th>Nữ</th><th>Tỷ lệ</th></tr>${dt.map(x=>`<tr><td>${esc(x.k)}</td><td><b>${x.tong}</b></td><td style="color:#c2416e"><b>${x.nu}</b></td><td>${k.nk?(x.tong/k.nk*100).toFixed(1).replace('.',','):0}%</td></tr>`).join('')}
+      <tr class="sum"><td>Cộng</td><td>${k.nk}</td><td>${k.nu}</td><td>100%</td></tr></table>
+      <div class="muted" style="margin-top:6px">Nữ dân tộc thiểu số: <b>${dt.filter(x=>x.k!=='Kinh'&&x.k!=='Chưa rõ').reduce((s,x)=>s+x.nu,0)}</b> người</div>
+    </div>
+    <div class="card"><div class="hd">${ic('grad')}Học sinh năm học ${namHocHienTai()}–${namHocHienTai()+1}</div>
+      ${bars(Object.fromEntries(Object.entries(hs).filter(([a,b])=>b||/Lớp/.test(a))),0,'#2f73d9')}
+      <div class="muted">Tổng <b>${Object.values(hs).reduce((a,b)=>a+b,0)}</b> người đang đi học. Từ 1/8 hằng năm app tự lên lớp cho các em.</div>
+    </div>
+  </div>
+  <div class="g2 g2e">
     <div class="card"><div class="hd">${ic('paw')}Chăn nuôi gia súc, gia cầm</div>
       <div class="vat">${cn.map(x=>`<div><span class="e">${x.e}</span><b>${x.tong.toLocaleString('vi-VN')}</b><small>${x.t}<br>${x.ho} hộ nuôi</small></div>`).join('')}</div>
       <div class="muted" style="margin-top:8px">Gia súc: <b>${(cn[0].tong+cn[1].tong+cn[2].tong+cn[3].tong).toLocaleString('vi-VN')}</b> con · Gia cầm: <b>${(cn[4].tong+cn[5].tong).toLocaleString('vi-VN')}</b> con. Cập nhật ở Hộ dân → Sửa hộ.</div>
@@ -406,13 +452,14 @@ function renderHome(){
   </div>`;
 }
 function renderCai(){
-  $('#app').innerHTML=`<div class="card"><div class="hd">${ic('gear')}Cài đặt</div><div class="sc" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">
-   <button onclick="cfg('TEN_THON','Tên thôn')">${ic('edit')}Đổi tên thôn</button><button onclick="cfg('PIN','Mã PIN mới')">${ic('lock')}Đổi mã PIN</button>
-   <button onclick="linkDan()">${ic('link')}Link thông báo cho dân</button><button onclick="taiMau()">${ic('file')}Tải file Excel mẫu</button>
-   <button onclick="xuatHo()">${ic('file')}Xuất sổ hộ dân</button><button onclick="chuTo()">${ic('text')}Chữ to / nhỏ</button><button class="red" onclick="dangXuat()">${ic('logout')}Đăng xuất</button></div>
-   <p class="muted">${esc(D.tenThon)} · ${D.HoDan.length} hộ · ${D.NhanKhau.length} nhân khẩu</p></div>`;
+  const it=(i,t,f,c='')=>`<button class="${c}" onclick="${f}">${ic(i)}${t}</button>`;
+  $('#app').innerHTML=`<div class="card"><div class="hd">${ic('gear')}Cài đặt</div><div class="sc" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
+   ${it('edit','Đổi tên thôn',"cfg('TEN_THON','Tên thôn')")}${it('user','Đổi tên đăng nhập',"cfg('USER','Tên đăng nhập mới')")}${it('lock','Đổi mật khẩu',"cfg('PIN','Mật khẩu mới')")}
+   ${it('text','Chữ to / nhỏ','chuTo()')}${it('file','Tải file Excel mẫu','taiMau()')}${it('file','Xuất sổ hộ dân','xuatHo()')}
+   ${it('refresh','Tải lại dữ liệu','reload()')}${it('logout','Đăng xuất','dangXuat()','red')}</div>
+   <p class="muted">${esc(D.tenThon)} · ${D.HoDan.length} hộ · ${D.NhanKhau.length} nhân khẩu · Năm học hiện tại: ${namHocHienTai()}–${namHocHienTai()+1}</p></div>`;
 }
-async function cfg(key,lbl){const v=prompt(lbl+':');if(!v)return;await call('setConfig',PIN,key,v);if(key==='PIN'){PIN=v;try{localStorage.setItem('tts_pin',v)}catch(e){}}else D.tenThon=v;render();toast('Đã lưu')}
+async function cfg(key,lbl){const v=prompt(lbl+':');if(!v)return;await call('setConfig',PIN,key,v.trim());if(key==='PIN'){PIN=v.trim();try{localStorage.setItem('tts_pin',PIN)}catch(e){}}else if(key==='USER'){try{localStorage.setItem('tts_user',v.trim())}catch(e){}}else D.tenThon=v;render();toast('Đã lưu')}
 async function linkDan(){const u=(await appBase())+'?view=dan'+(IS_GAS?'':'&api='+encodeURIComponent(API));openModal(`<h3>Link cho dân xem thông báo</h3><input value="${esc(u)}" onclick="this.select()" readonly><p class="muted">Gửi link này vào nhóm Zalo thôn. Dân chỉ xem được thông báo.</p><button class="btn" onclick="navigator.clipboard.writeText('${esc(u)}');toast('Đã sao chép')">Sao chép</button> <button class="btn o" onclick="closeModal()">Đóng</button>`)}
 
 const LOC={all:'Tất cả',ngheo:'Hộ nghèo',can:'Cận nghèo',caotuoi:'Có người cao tuổi',treem:'Có trẻ em',tamtru:'Tạm trú',nosdt:'Chưa có SĐT'};
@@ -451,8 +498,8 @@ function xemHo(id){
   openModal(`<h3>${esc(h.maHo)} · ${esc(h.chuHo)}</h3>
   <div class="muted">Tổ ${esc(h.to)} · ${esc(h.diaChi)} · ☎ ${esc(h.dienThoai)}<br>${esc(h.phanLoai)} ${h.tamTru==='Có'?'· Tạm trú':''} ${h.ghiChu?'· '+esc(h.ghiChu):''}${VAT.some(([k])=>+h[k])?'<br>'+VAT.filter(([k])=>+h[k]).map(([k,t,e])=>e+' '+t+': '+h[k]).join(' · '):''}</div>
   <h3 style="margin-top:14px">Nhân khẩu (${nk.length})</h3>
-  ${nk.map(n=>`<div class="item"><div class="f"><b>${esc(n.hoTen)}</b> <span class="sub">${esc(n.quanHe)}</span>
-   <div class="sub">${esc(n.gioiTinh)} · ${esc(n.namSinh)}${tuoi(n)!==null?' ('+tuoi(n)+' tuổi)':''} ${n.ngheNghiep?' · '+esc(n.ngheNghiep):''}${n.dienThoai?' · ☎ '+esc(n.dienThoai):''} ${n.trangThai&&n.trangThai!=='Thường trú'?'· <b>'+esc(n.trangThai)+'</b>':''}</div><div class="sub">${[n.trinhDo&&'VH: '+n.trinhDo,n.chuyenMon&&'CM: '+n.chuyenMon,n.dangHoc&&'Đang học: '+n.dangHoc].filter(Boolean).map(esc).join(' · ')}</div></div>
+  ${nk.map(n=>`<div class="item"><div class="f"><b>${esc(n.hoTen)}</b> <span class="sub">${esc(n.quanHe?n.quanHe.charAt(0).toLocaleUpperCase('vi')+n.quanHe.slice(1).toLocaleLowerCase('vi'):'')}</span>
+   <div class="sub">${esc(n.gioiTinh)} · ${esc(n.namSinh)}${tuoi(n)!==null?' ('+tuoi(n)+' tuổi)':''} ${n.ngheNghiep?' · '+esc(n.ngheNghiep):''}${n.dienThoai?' · ☎ '+esc(n.dienThoai):''} ${n.trangThai&&n.trangThai!=='Thường trú'?'· <b>'+esc(n.trangThai)+'</b>':''}</div><div class="sub">${[n.trinhDo&&'VH: '+n.trinhDo,n.chuyenMon&&'CM: '+n.chuyenMon,(()=>{const h=hocHienTai(n);return h.lop?'Đang học: '+h.lop+(h.tinhTien?' (tự lên lớp)':''):''})(),n.danToc&&'DT: '+n.danToc].filter(Boolean).map(esc).join(' · ')}</div></div>
    <button class="btn o s" onclick="formNK('${h.id}','${n.id}')">Sửa</button></div>`).join('')}
   <button class="btn o s" onclick="formNK('${h.id}')">+ Thêm nhân khẩu</button>
   ${daDong.length?`<h3 style="margin-top:14px">Đóng góp</h3>${daDong.map(x=>`<div>${x.ok?'✅':'⭕'} ${esc(x.k.ten)}</div>`).join('')}`:''}
@@ -501,13 +548,16 @@ function formNK(hoId,id){
   <div class="grid"><div><label>Quan hệ với chủ hộ</label><input id="n_quanHe" value="${esc(n.quanHe)}" placeholder="Vợ, Con…"></div><div><label>Điện thoại</label><input id="n_dienThoai" inputmode="tel" value="${esc(n.dienThoai)}"></div></div>
   <div class="grid"><div><label>Nghề nghiệp</label><input id="n_ngheNghiep" value="${esc(n.ngheNghiep)}"></div><div><label>Trạng thái</label>${sel('n_trangThai',['Thường trú','Tạm trú','Tạm vắng','Đã chuyển đi','Đã mất'],n.trangThai)}</div></div>
   <div class="grid"><div><label>Trình độ văn hóa (đã TN)</label>${sel('n_trinhDo',TRINHDO,n.trinhDo)}</div><div><label>Trình độ chuyên môn</label>${sel('n_chuyenMon',CHUYENMON,n.chuyenMon)}</div></div>
-  <div class="grid"><div><label>Đang đi học (bậc/lớp)</label>${sel('n_dangHoc',DANGHOC,n.dangHoc)}</div><div><label>Ngày mất (nếu đã mất)</label><input type="date" id="n_ngayMat" value="${esc(n.ngayMat)}"></div></div>
+  <div class="grid"><div><label>Dân tộc</label><input id="n_danToc" list="dtList" value="${esc(n.danToc)}"><datalist id="dtList">${['Kinh','Mường','Dao','Tày','Thái','Nùng','H\'Mông'].map(x=>`<option value="${x}">`).join('')}</datalist></div>
+   <div><label>Khối/lớp năm học ${namHocHienTai()}–${namHocHienTai()+1}</label>${sel('n_khoiHoc',['','NT','MG3','MG4','MG5','1','2','3','4','5','6','7','8','9','10','11','12'],hocHienTai(n).khoi)}</div></div>
+  <div class="grid"><div><label>Tên lớp (VD 6A1)</label><input id="n_lopHoc" value="${esc(hocHienTai(n).tinhTien?'':n.lopHoc)}"></div><div></div></div>
+  <div class="grid"><div><label>Học cao hơn THPT (nếu có)</label>${sel('n_dangHoc',['','Sơ cấp','Trung cấp','Cao đẳng','Đại học','Thạc sĩ','Tiến sĩ'],['Sơ cấp','Trung cấp','Cao đẳng','Đại học','Thạc sĩ','Tiến sĩ'].includes(n.dangHoc)?n.dangHoc:'')}</div><div><label>Ngày mất (nếu đã mất)</label><input type="date" id="n_ngayMat" value="${esc(n.ngayMat)}"></div></div>
   <div class="row" style="margin-top:14px"><button class="btn" onclick="luuNK('${hoId}','${id||''}')">Lưu</button>
   ${id?`<button class="btn r" onclick="xoaNK('${hoId}','${id}')">Xóa</button>`:''}<button class="btn o" onclick="xemHo('${hoId}')">Quay lại</button></div>`);
 }
 async function luuNK(hoId,id){
   const h=D.HoDan.find(x=>x.id===hoId);const o={id,maHo:h.maHo};
-  ['hoTen','gioiTinh','namSinh','quanHe','dienThoai','ngheNghiep','trangThai','trinhDo','chuyenMon','dangHoc','ngayMat'].forEach(k=>o[k]=$('#n_'+k).value.trim());o.hoTen=tc(o.hoTen);o.ngheNghiep=o.ngheNghiep?o.ngheNghiep.charAt(0).toLocaleUpperCase('vi')+o.ngheNghiep.slice(1):'';if(o.trangThai!=='Đã mất')o.ngayMat='';
+  ['hoTen','gioiTinh','namSinh','quanHe','dienThoai','ngheNghiep','trangThai','trinhDo','chuyenMon','dangHoc','ngayMat','danToc','khoiHoc','lopHoc'].forEach(k=>o[k]=$('#n_'+k).value.trim());o.namHoc=o.khoiHoc?String(namHocHienTai()):'';if(o.khoiHoc)o.dangHoc='';o.hoTen=tc(o.hoTen);o.ngheNghiep=o.ngheNghiep?o.ngheNghiep.charAt(0).toLocaleUpperCase('vi')+o.ngheNghiep.slice(1):'';if(o.trangThai!=='Đã mất')o.ngayMat='';
   if(!o.hoTen)return toast('Cần họ tên');await save('NhanKhau',o);xemHo(hoId);toast('Đã lưu');
 }
 async function xoaNK(hoId,id){if(!confirm('Xóa nhân khẩu này?'))return;await call('removeRow',PIN,'NhanKhau',id);D.NhanKhau=D.NhanKhau.filter(x=>x.id!==id);xemHo(hoId)}
@@ -620,7 +670,8 @@ function dsThieu(){
 function renderHop(){
   if(S.hop)return chiTietHop(S.hop);
   const ds=D.CuocHop.slice().sort((a,b)=>b.ngay.localeCompare(a.ngay));
-  $('#app').innerHTML=`<div class="card"><button class="btn" onclick="formHop()">+ Tạo cuộc họp</button></div>
+  $('#app').innerHTML=`<div class="card"><div class="row"><button class="btn" onclick="formHop()">+ Tạo cuộc họp</button><button class="btn o" onclick="linkDan()">${ic('link')} Link thông báo cho dân</button></div>
+   <p class="muted" style="margin:8px 0 0">Gửi link vào nhóm Zalo thôn để bà con xem thông báo, giấy mời họp.</p></div>
   <div class="card">${ds.map(h=>{const cm=h.coMat?h.coMat.split(',').length:0;return `<div class="item" onclick="S.hop='${h.id}';renderHop()"><div class="f"><b>${esc(h.noiDung)}</b>
    <div class="sub">${esc(h.ngay)} ${esc(h.gio)} · ${esc(h.diaDiem)} · có mặt ${cm}/${D.HoDan.length} hộ</div></div><span class="tag ${h.trangThai==='Đã chốt'?'':'y'}">${esc(h.trangThai||'Sắp họp')}</span></div>`}).join('')||'<p class="muted center">Chưa có cuộc họp.</p>'}</div>`;
 }
