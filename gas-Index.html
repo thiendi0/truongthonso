@@ -671,8 +671,9 @@ function dsThieu(){
 function renderHop(){
   if(S.hop)return chiTietHop(S.hop);
   const ds=D.CuocHop.slice().sort((a,b)=>b.ngay.localeCompare(a.ngay));
-  $('#app').innerHTML=`<div class="card"><div class="row"><button class="btn" onclick="formHop()">+ Tạo cuộc họp</button><button class="btn o" onclick="linkDan()">${ic('link')} Link thông báo cho dân</button></div>
-   <p class="muted" style="margin:8px 0 0">Gửi link vào nhóm Zalo thôn để bà con xem thông báo, giấy mời họp.</p></div>
+  $('#app').innerHTML=`<div class="card"><div class="row"><button class="btn" style="background:#c46b00;font-size:16px;padding:13px 16px" onclick="bqNhanh()">${ic('grid')} Biểu quyết bằng mã QR</button><button class="btn" onclick="formHop()">+ Tạo cuộc họp</button><button class="btn o" onclick="linkDan()">${ic('link')} Link thông báo cho dân</button></div>
+   <p class="muted" style="margin:8px 0 0">Biểu quyết bằng mã QR: nhập câu hỏi → màn hình hiện mã QR → bà con quét bằng máy ảnh hoặc Zalo để bỏ phiếu.</p></div>
+  ${(D.BieuQuyet||[]).filter(b=>b.trangThai==='Mở').length?`<div class="card"><div class="hd">${ic('grid')}Đang biểu quyết</div>${D.BieuQuyet.filter(b=>b.trangThai==='Mở').map(b=>`<div class="item"><div class="f"><b>${esc(b.cauHoi)}</b><div class="sub">${(D.Phieu||[]).filter(p=>p.bqId===b.id).length} hộ đã bỏ phiếu</div></div><button class="btn s" onclick="S.hop='${b.hopId}';hienQR('${b.id}')">Mã QR</button><button class="btn o s" onclick="S.hop='${b.hopId}';xemKQ('${b.id}')">Kết quả</button></div>`).join('')}</div>`:''}
   <div class="card">${ds.map(h=>{const cm=h.coMat?h.coMat.split(',').length:0;return `<div class="item" onclick="S.hop='${h.id}';renderHop()"><div class="f"><b>${esc(h.noiDung)}</b>
    <div class="sub">${esc(h.ngay)} ${esc(h.gio)} · ${esc(h.diaDiem)} · có mặt ${cm}/${D.HoDan.length} hộ</div></div><span class="tag ${h.trangThai==='Đã chốt'?'':'y'}">${esc(h.trangThai||'Sắp họp')}</span></div>`}).join('')||'<p class="muted center">Chưa có cuộc họp.</p>'}</div>`;
 }
@@ -760,6 +761,11 @@ function phanBQ(hopId){
   ${ds.map(b=>{const n=(D.Phieu||[]).filter(p=>p.bqId===b.id).length;return `<div class="item"><div class="f"><b>${esc(b.cauHoi)}</b>
    <div class="sub">${n} hộ đã bỏ phiếu · <span class="tag ${b.trangThai==='Mở'?'':'r'}">${b.trangThai==='Mở'?'Đang mở':'Đã đóng'}</span></div></div>
    ${b.trangThai==='Mở'?`<button class="btn s" onclick="hienQR('${b.id}')">Mã QR</button>`:''}<button class="btn o s" onclick="xemKQ('${b.id}')">Kết quả</button></div>`}).join('')||'<p class="muted">Chưa có câu hỏi biểu quyết.</p>'}</div>`;
+}
+async function bqNhanh(){
+  const t=today();let h=D.CuocHop.filter(x=>x.ngay===t&&x.trangThai!=='Đã chốt')[0];
+  if(!h){h=await save('CuocHop',{ngay:t,gio:new Date().toTimeString().slice(0,5),diaDiem:'Nhà văn hóa thôn',noiDung:'Họp thôn ngày '+fmtDate(t),trangThai:'Sắp họp',coMat:''});}
+  S.hop=h.id;TAB='hop';setTab();taoBQ(h.id);
 }
 async function taoBQ(hopId){
   const q=prompt('Nội dung cần biểu quyết:\n(VD: Đồng ý mức đóng góp làm đường 500.000đ/hộ)');if(!q)return;
